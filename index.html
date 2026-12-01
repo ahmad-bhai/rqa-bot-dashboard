@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RQA BOT — Royal Quotex Academy</title>
+<meta name="description" content="RQA BOT — Official Royal Quotex Academy trading signals app for Android, Windows, and Web.">
+<meta name="theme-color" content="#09090b">
+<link rel="icon" type="image/png" href="https://rqa-trading-bot.vercel.app/logo.png">
+<link rel="apple-touch-icon" href="https://rqa-trading-bot.vercel.app/logo.png">
+<meta property="og:image" content="https://rqa-trading-bot.vercel.app/logo.png">
+<script>
+(function(){
+  var saved=localStorage.getItem('rqa_dl_theme');
+  var d=saved?saved==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+  var r=document.documentElement;
+  r.dataset.theme=d?'dark':'light';
+  r.style.colorScheme=d?'dark':'light';
+  document.querySelector('meta[name=theme-color]').content=d?'#09090b':'#faf6ef';
+})();
+</script>
+<style>
+:root{--font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;--spring:cubic-bezier(.32,.72,0,1);--orange:#ea580c}
+:root[data-theme=dark]{--bg:#09090b;--card:#18181b;--sheet:#141416;--row:#232327;--sep:rgba(255,255,255,.08);--text:#fef3c7;--sub:#a1a1aa;--gold:#f59e0b;--gold2:#fbbf24;--up:#10b981;--down:#ef4444;--fill:rgba(255,255,255,.07);--glass:rgba(24,24,27,.78);--line:rgba(245,158,11,.25);--pop:rgba(24,24,27,.95)}
+:root[data-theme=light]{--bg:#faf6ef;--card:#fff;--sheet:#faf6ef;--row:#fff;--sep:rgba(60,40,10,.11);--text:#1c1917;--sub:#78716c;--gold:#d97706;--gold2:#f59e0b;--up:#059669;--down:#dc2626;--fill:rgba(120,90,40,.1);--glass:rgba(250,246,239,.82);--line:rgba(217,119,6,.28);--pop:rgba(255,255,255,.96)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+html,body{background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
+body{min-height:100dvh;background-image:radial-gradient(circle at 10% 0%,color-mix(in srgb,var(--orange) 14%,transparent),transparent 40%),radial-gradient(circle at 95% 90%,color-mix(in srgb,var(--gold) 12%,transparent),transparent 40%);background-attachment:fixed}
+a{color:inherit;text-decoration:none;cursor:pointer}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.ic{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.ic-f{width:1em;height:1em;fill:currentColor;display:block;flex:none}
+
+/* Header */
+.hdr{position:sticky;top:0;z-index:30;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:8px;background:var(--glass);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);border-bottom:.5px solid var(--sep)}
+nav{display:flex;align-items:center;gap:4px}
+nav a{position:relative;padding:8px 12px;border-radius:12px;font-size:15px;font-weight:700;color:var(--sub);transition:color .2s,background .2s}
+nav a:hover{background:var(--fill)}
+nav a.on{color:var(--gold);background:color-mix(in srgb,var(--gold) 13%,transparent)}
+.sp{flex:1}
+.lw{position:relative}
+.hbtn{display:flex;align-items:center;gap:6px;height:38px;padding:0 11px;border-radius:12px;background:var(--fill);color:var(--gold);font-size:14px;font-weight:700;transition:transform .2s var(--spring),background .2s}
+.hbtn:active{transform:scale(.94)}
+.hbtn .cv{transition:transform .3s var(--spring)}
+.lw.open .cv{transform:rotate(180deg)}
+#lm{position:absolute;top:calc(100% + 8px);inset-inline-end:0;min-width:175px;list-style:none;padding:6px;border-radius:20px;background:var(--pop);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:.5px solid var(--sep);box-shadow:0 18px 44px rgba(0,0,0,.3);transform-origin:top right;transform:scale(.85);opacity:0;pointer-events:none;transition:transform .35s var(--spring),opacity .18s}
+[dir=rtl] #lm{transform-origin:top left}
+.lw.open #lm{transform:scale(1);opacity:1;pointer-events:auto}
+#lm li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:14px;cursor:pointer;font-size:15px;font-weight:600;transition:background .15s}
+#lm li:hover{background:var(--fill)}
+#lm li.on{background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--gold);font-weight:800}
+#lm li:not(.on) .ic{opacity:0}
+
+/* Layout */
+main{max-width:560px;margin:0 auto;padding:24px 16px calc(env(safe-area-inset-bottom) + 48px)}
+section{animation:rise .5s var(--spring) both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* Hero & Brand */
+.hero{text-align:center;padding:12px 0 6px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.logo{width:116px;height:116px;border-radius:50%;background:url(https://rqa-trading-bot.vercel.app/logo.png) center/cover,var(--fill);border:2.5px solid var(--gold);flex:none}
+.pulse{animation:glow 2.4s infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 24px color-mix(in srgb,var(--gold) 35%,transparent)}50%{box-shadow:0 0 52px color-mix(in srgb,var(--orange) 55%,transparent);transform:scale(1.03)}}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;color:var(--up);padding:5px 12px;border-radius:99px;background:color-mix(in srgb,var(--up) 14%,transparent);border:1px solid color-mix(in srgb,var(--up) 28%,transparent)}
+.badge i{width:7px;height:7px;border-radius:50%;background:var(--up);animation:bl 1.2s infinite}
+@keyframes bl{50%{opacity:.3}}
+.ttl{font-size:clamp(28px,7vw,38px);font-weight:800;letter-spacing:1.5px;color:var(--gold);line-height:1.15}
+.sub{font-size:15px;color:var(--sub);max-width:420px;line-height:1.55}
+
+/* Cards & Rows */
+.stack{display:flex;flex-direction:column;gap:14px;margin-top:18px}
+.sec{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:2px;color:var(--gold);text-transform:uppercase;padding:4px 6px 0}
+.sec::after{content:"";flex:1;height:1px;background:var(--line)}
+.grp{background:var(--card);border-radius:22px;overflow:hidden;width:100%;text-align:start;border:.5px solid var(--sep);box-shadow:0 8px 28px rgba(0,0,0,.08)}
+.row{display:flex;align-items:center;gap:13px;width:100%;padding:15px 16px;text-align:start;transition:background .15s}
+.row+.row{border-top:.5px solid var(--sep)}
+button.row:active,a.row:active{background:var(--fill)}
+.bub{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:21px;color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent);flex:none}
+.bub.up{color:var(--up);background:color-mix(in srgb,var(--up) 14%,transparent)}
+.bub.web{color:var(--orange);background:color-mix(in srgb,var(--orange) 15%,transparent)}
+.rt{flex:1;min-width:0}
+.rt small{display:block;font-size:12px;color:var(--sub);margin-top:2px}
+.rt b{display:block;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Action Buttons */
+.cta{width:100%;padding:16px;border-radius:16px;background:linear-gradient(135deg,var(--orange),var(--gold));color:#09090b;font-size:16px;font-weight:800;letter-spacing:.6px;display:flex;align-items:center;justify-content:center;gap:9px;box-shadow:0 6px 22px color-mix(in srgb,var(--orange) 35%,transparent);transition:transform .2s var(--spring),opacity .2s,filter .2s}
+.cta:hover{filter:brightness(1.06)}
+.cta:active{transform:scale(.97)}
+.cta.busy{opacity:.78;pointer-events:none}
+.cta-sec{width:100%;padding:15px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:var(--gold);font-size:15px;font-weight:800;letter-spacing:.5px;display:flex;align-items:center;justify-content:center;gap:9px;transition:transform .2s var(--spring),background .2s}
+.cta-sec:hover{background:var(--fill)}
+.cta-sec:active{transform:scale(.97)}
+
+.pill{padding:7px 13px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.5px;background:linear-gradient(135deg,var(--orange),var(--gold));color:#09090b;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;transition:transform .2s var(--spring)}
+.row:active .pill{transform:scale(.94)}
+.pill.soon{background:var(--fill);color:var(--sub);border:.5px solid var(--sep)}
+.row.dis{opacity:.58;pointer-events:none}
+
+/* Stats Strip */
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sb{background:var(--card);border-radius:18px;padding:14px 8px;text-align:center;border:.5px solid var(--sep)}
+.sb b{display:block;font-size:18px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.sb span{font-size:11px;color:var(--sub);letter-spacing:.4px}
+
+/* FAQ Accordion */
+details{background:var(--card);border-radius:18px;border:.5px solid var(--sep);overflow:hidden}
+details+details{margin-top:10px}
+summary{list-style:none;cursor:pointer;padding:15px 16px;font-size:15px;font-weight:700;color:var(--text);display:flex;align-items:center;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:22px;font-weight:700;color:var(--gold);line-height:1;transition:transform .3s var(--spring)}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 16px 16px;color:var(--sub);font-size:14px;line-height:1.6;border-top:.5px solid var(--sep);padding-top:12px}
+
+/* Platform Showcase Card */
+.plat-card{background:var(--card);border-radius:24px;padding:24px 18px;border:.5px solid var(--sep);text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.1)}
+.plat-ico{width:68px;height:68px;border-radius:20px;display:grid;place-items:center;font-size:34px;color:var(--gold);background:color-mix(in srgb,var(--gold) 14%,transparent);border:1px solid var(--line)}
+.meta-row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:4px 0 6px}
+.chip{font-size:12px;font-weight:700;color:var(--sub);background:var(--fill);padding:5px 11px;border-radius:99px}
+
+/* Toast */
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);z-index:99;max-width:min(390px,92vw);padding:12px 20px;border-radius:99px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 8px 30px rgba(0,0,0,.35);font-size:14px;font-weight:700;color:var(--gold);display:flex;align-items:center;gap:8px;transform:translate(-50%,-160%);transition:transform .45s var(--spring)}
+.toast.show{transform:translate(-50%,0)}
+.spin{width:16px;height:16px;border-radius:50%;border:2px solid color-mix(in srgb,var(--gold) 25%,transparent);border-top-color:var(--gold);animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-android" viewBox="0 0 24 24"><path d="M17.6 9.48l1.84-3.18c.16-.31.04-.69-.26-.85a.637.637 0 0 0-.83.22l-1.88 3.24a11.43 11.43 0 0 0-8.94 0L5.65 5.67a.643.643 0 0 0-.87-.2c-.28.18-.37.54-.22.83L6.4 9.48A10.81 10.81 0 0 0 1 18h22a10.81 10.81 0 0 0-5.4-8.52zM7 15.25a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5zm10 0a1.25 1.25 0 1 1 0-2.5 1.25 1.25 0 0 1 0 2.5z"/></symbol>
+  <symbol id="i-windows" viewBox="0 0 24 24"><path d="M3 5.3v6.35h7.25V4.3L3 5.3zm0 13.4l7.25 1v-7.35H3v6.35zm8.1 1.12L21 21.2v-8.85h-9.9v7.47zm0-15.64v7.47H21V2.8l-9.9 1.38z"/></symbol>
+  <symbol id="i-apple" viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.67-.81 1.12-1.94 1-3.07-.96.04-2.13.64-2.82 1.45-.61.7-.115 1.85-1.01 2.96 1.08.08 2.16-.53 2.83-1.34z"/></symbol>
+  <symbol id="i-linux" viewBox="0 0 24 24"><path d="M12 2c-2.2 0-4 1.8-4 4v4.5c-1.5 1.3-2.5 3.3-2.5 5.5 0 1.4.4 2.7 1.1 3.8-.4.3-.6.7-.6 1.2 0 .8.7 1.5 1.5 1.5h2c.6 0 1.1-.4 1.4-.9.4.1.7.1 1.1.1s.7 0 1.1-.1c.3.5.8.9 1.4.9h2c.8 0 1.5-.7 1.5-1.5 0-.5-.2-.9-.6-1.2.7-1.1 1.1-2.4 1.1-3.8 0-2.2-1-4.2-2.5-5.5V6c0-2.2-1.8-4-4-4zm-1.5 4.5a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm3 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zM12 10c1.1 0 2 .5 2 1s-.9 1-2 1-2-.5-2-1 .9-1 2-1z"/></symbol>
+  <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 20h16"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3z"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1.5v3M12 19.5v3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M1.5 12h3M19.5 12h3M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+  <symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2l7 4v6c0 5-3.5 9.7-7 10-3.5-.3-7-5-7-10V6l7-4z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15 6.7L3 16M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 21v-5h5M21 3v5h-5"/></symbol>
+</svg>
+
+<div id="toast" class="toast" role="status" aria-live="polite"><span class="spin"></span><span id="ttxt">Downloading…</span></div>
+
+<header class="hdr">
+  <nav>
+    <a href="#home" data-go="home" data-t="home"><span data-i="home">Home</span></a>
+    <a href="#apps" data-go="apps" data-t="apps"><span data-i="apps">Apps</span></a>
+    <a href="#faq" data-go="faq" data-t="faq"><span data-i="faq">FAQ</span></a>
+  </nav>
+  <div class="sp"></div>
+  <div class="lw" id="lw">
+    <button class="hbtn" id="lb" aria-haspopup="listbox" aria-label="Language">
+      <svg class="ic"><use href="#i-globe"/></svg>
+      <span id="lc">EN</span>
+      <svg class="ic cv"><use href="#i-chev"/></svg>
+    </button>
+    <ul id="lm" role="listbox"></ul>
+  </div>
+  <button class="hbtn" id="tg" aria-label="Toggle Theme">
+    <svg class="ic"><use id="tu" href="#i-moon"/></svg>
+  </button>
+</header>
+
+<main>
+  <!-- HOME DASHBOARD -->
+  <section data-r="home">
+    <div class="hero">
+      <div class="logo pulse" role="img" aria-label="RQA BOT Logo"></div>
+      <div class="badge"><i></i><span data-i="live">LIVE v1.0.1 • OFFICIAL RELEASE</span></div>
+      <h1 class="ttl">RQA BOT</h1>
+      <p class="sub" data-i="tag">Royal Quotex Academy official high-accuracy trading signals terminal for Android, Windows &amp; Web.</p>
+    </div>
+
+    <div class="stack">
+      <div class="st">
+        <div class="sb"><b>3</b><span data-i="st1">Active Platforms</span></div>
+        <div class="sb"><b>24/7</b><span data-i="st2">OTC &amp; Live Feed</span></div>
+        <div class="sb"><b>v1.0</b><span data-i="st3">Instant Sync</span></div>
+      </div>
+
+      <div class="sec"><span data-i="secDl">Direct Downloads &amp; Web</span></div>
+      <div class="grp">
+        <button class="row" data-dl="android">
+          <div class="bub up"><svg class="ic-f"><use href="#i-android"/></svg></div>
+          <div class="rt">
+            <b data-i="aA">RQA BOT for Android</b>
+            <small data-i="aASub">Direct APK Package • v1.0.0</small>
+          </div>
+          <span class="pill"><svg class="ic"><use href="#i-dl"/></svg><span data-i="dlBtn">Download</span></span>
+        </button>
+
+        <button class="row" data-dl="windows">
+          <div class="bub"><svg class="ic-f"><use href="#i-windows"/></svg></div>
+          <div class="rt">
+            <b data-i="aW">RQA BOT for Windows</b>
+            <small data-i="aWSub">Windows 10/11 Setup EXE • v1.0.1</small>
+          </div>
+          <span class="pill"><svg class="ic"><use href="#i-dl"/></svg><span data-i="dlBtn">Download</span></span>
+        </button>
+
+        <a class="row" href="https://rqa-trading-bot.vercel.app/" target="_blank" rel="noopener">
+          <div class="bub web"><svg class="ic"><use href="#i-web"/></svg></div>
+          <div class="rt">
+            <b data-i="aWeb">RQA BOT Web Terminal</b>
+            <small data-i="aWebSub">Instant browser access • No install</small>
+          </div>
+          <span class="pill"><svg class="ic"><use href="#i-ext"/></svg><span data-i="openBtn">Open</span></span>
+        </a>
+      </div>
+
+      <button class="cta-sec" data-go="apps">
+        <span data-i="browse">View All Platforms &amp; Details</span>
+        <svg class="ic"><use href="#i-right"/></svg>
+      </button>
+
+      <div class="sec"><span data-i="why">Why RQA BOT?</span></div>
+      <div class="grp">
+        <div class="row">
+          <div class="bub"><svg class="ic"><use href="#i-bolt"/></svg></div>
+          <div class="rt"><b data-i="f1">Ultra-Fast Signal Engine</b><small data-i="d1">Real-time OTC &amp; live market pair analysis with zero lag.</small></div>
+        </div>
+        <div class="row">
+          <div class="bub up"><svg class="ic"><use href="#i-shield"/></svg></div>
+          <div class="rt"><b data-i="f2">Verified ID Security</b><small data-i="d2">Protected 20-digit device lock &amp; encrypted session access.</small></div>
+        </div>
+        <div class="row">
+          <div class="bub web"><svg class="ic"><use href="#i-sync"/></svg></div>
+          <div class="rt"><b data-i="f3">Multi-Device Sync</b><small data-i="d3">Use the exact same signal feed across Android, PC &amp; Web.</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPS PAGE -->
+  <section data-r="apps" hidden>
+    <div class="hero">
+      <div class="logo"></div>
+      <h1 class="ttl" data-i="appsH">RQA BOT Platforms</h1>
+      <p class="sub" data-i="appsP">Download official builds directly in the background or launch the live web terminal.</p>
+    </div>
+
+    <div class="stack">
+      <div class="sec"><span data-i="mob">Mobile</span></div>
+      <div class="grp">
+        <a class="row" href="#android" data-go="android">
+          <div class="bub up"><svg class="ic-f"><use href="#i-android"/></svg></div>
+          <div class="rt"><b data-i="aA">RQA BOT for Android</b><small>Android 8.0+ • RQA.BOT.apk</small></div>
+          <svg class="ic"><use href="#i-right"/></svg>
+        </a>
+        <div class="row dis" aria-disabled="true">
+          <div class="bub"><svg class="ic-f"><use href="#i-apple"/></svg></div>
+          <div class="rt"><b data-i="aI">RQA BOT for iPhone &amp; iPad</b><small>iOS / iPadOS</small></div>
+          <span class="pill soon" data-i="soon">COMING SOON</span>
+        </div>
+      </div>
+
+      <div class="sec"><span data-i="dsk">Desktop</span></div>
+      <div class="grp">
+        <a class="row" href="#desktop" data-go="desktop">
+          <div class="bub"><svg class="ic-f"><use href="#i-windows"/></svg></div>
+          <div class="rt"><b data-i="aW">RQA BOT for Windows</b><small>Windows 10 / 11 (x64) • Setup EXE</small></div>
+          <svg class="ic"><use href="#i-right"/></svg>
+        </a>
+        <div class="row dis" aria-disabled="true">
+          <div class="bub"><svg class="ic-f"><use href="#i-apple"/></svg></div>
+          <div class="rt"><b data-i="aM">RQA BOT for macOS</b><small>Apple Silicon &amp; Intel</small></div>
+          <span class="pill soon" data-i="soon">COMING SOON</span>
+        </div>
+        <div class="row dis" aria-disabled="true">
+          <div class="bub"><svg class="ic-f"><use href="#i-linux"/></svg></div>
+          <div class="rt"><b data-i="aL">RQA BOT for Linux</b><small>AppImage / Debian</small></div>
+          <span class="pill soon" data-i="soon">COMING SOON</span>
+        </div>
+      </div>
+
+      <div class="sec"><span data-i="web">Web</span></div>
+      <div class="grp">
+        <a class="row" href="https://rqa-trading-bot.vercel.app/" target="_blank" rel="noopener">
+          <div class="bub web"><svg class="ic"><use href="#i-web"/></svg></div>
+          <div class="rt"><b data-i="aWeb">RQA BOT Web Terminal</b><small>https://rqa-trading-bot.vercel.app/</small></div>
+          <span class="pill"><svg class="ic"><use href="#i-ext"/></svg><span data-i="openBtn">Open</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANDROID DETAIL -->
+  <section data-r="android" hidden>
+    <div class="plat-card">
+      <div class="plat-ico" style="color:var(--up)"><svg class="ic-f"><use href="#i-android"/></svg></div>
+      <h1 class="ttl" style="font-size:26px" data-i="andH">RQA BOT for Android</h1>
+      <p class="sub" data-i="andP">Official Android APK with instant signal alerts, countdown timers, and dark/light glass UI.</p>
+      <div class="meta-row">
+        <span class="chip">Version 1.0.0</span>
+        <span class="chip">Android 8.0+</span>
+        <span class="chip">RQA.BOT.apk</span>
+      </div>
+      <button class="cta" data-dl="android">
+        <svg class="ic"><use href="#i-dl"/></svg>
+        <span data-i="dlAnd">Download Android APK</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- WINDOWS DETAIL -->
+  <section data-r="desktop" hidden>
+    <div class="plat-card">
+      <div class="plat-ico"><svg class="ic-f"><use href="#i-windows"/></svg></div>
+      <h1 class="ttl" style="font-size:26px" data-i="dtH">RQA BOT for Windows</h1>
+      <p class="sub" data-i="dtP">Native Windows desktop installer with live Royal Quotex Academy sync and desktop shortcut.</p>
+      <div class="meta-row">
+        <span class="chip">Version 1.0.1</span>
+        <span class="chip">Windows 10 / 11 (64-bit)</span>
+        <span class="chip">RQA.BOT.Setup.1.0.0.exe</span>
+      </div>
+      <button class="cta" data-dl="windows">
+        <svg class="ic"><use href="#i-dl"/></svg>
+        <span data-i="dlWin">Download Windows Setup (.exe)</span>
+      </button>
+      <button class="cta-sec" style="opacity:.6;pointer-events:none">
+        <svg class="ic-f"><use href="#i-apple"/></svg>
+        <span>macOS · <span data-i="soon">COMING SOON</span></span>
+      </button>
+      <button class="cta-sec" style="opacity:.6;pointer-events:none">
+        <svg class="ic-f"><use href="#i-linux"/></svg>
+        <span>Linux · <span data-i="soon">COMING SOON</span></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- FAQ PAGE -->
+  <section data-r="faq" hidden>
+    <div class="hero" style="margin-bottom:14px">
+      <h1 class="ttl" style="font-size:28px" data-i="faqH">Frequently Asked Questions</h1>
+      <p class="sub" data-i="faqSub">Quick help for installing and using RQA BOT on Android, Windows &amp; Web.</p>
+    </div>
+    <details open>
+      <summary data-i="q1">How do I install RQA BOT on Windows?</summary>
+      <p data-i="a1">Click Download Windows Setup (.exe). The installer downloads in the background—open RQA.BOT.Setup.1.0.0.exe, follow the setup wizard, and launch RQA BOT directly from your Desktop.</p>
+    </details>
+    <details>
+      <summary data-i="q2">How do I install the Android APK?</summary>
+      <p data-i="a2">Tap Download Android APK to save RQA.BOT.apk. Open the downloaded file from your browser or File Manager and allow "Install from unknown sources" if prompted.</p>
+    </details>
+    <details>
+      <summary data-i="q3">Can I use RQA BOT without installing anything?</summary>
+      <p data-i="a3">Yes! Click RQA BOT Web Terminal to open https://rqa-trading-bot.vercel.app/ in a new tab on any phone or PC browser.</p>
+    </details>
+    <details>
+      <summary data-i="q4">When will iOS, macOS, and Linux versions release?</summary>
+      <p data-i="a4">iOS, macOS, and Linux builds are currently in development and marked as Coming Soon. Until then, use the Web Terminal on Apple and Linux devices.</p>
+    </details>
+  </section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+
+/* ---- Official RQA BOT Links ---- */
+const DL={
+  android:{
+    url:'https://github.com/ahmad-bhai/rqa-signals-bot/releases/download/v1.0.0/RQA.BOT.apk',
+    name:'RQA.BOT.apk'
+  },
+  windows:{
+    url:'https://github.com/ahmad-bhai/rqa-signals-bot/releases/download/v1.0.1/RQA.BOT.Setup.1.0.0.exe',
+    name:'RQA.BOT.Setup.1.0.0.exe'
+  }
+};
+
+/* ---- Languages ---- */
+const LANGS=[['en','English','EN'],['ur','اردو','UR'],['ar','العربية','AR'],['hi','हिन्दी','HI']],RTL=['ur','ar'];
+const T={
+  en:{
+    home:'Home',apps:'Apps',faq:'FAQ',
+    live:'LIVE v1.0.1 • OFFICIAL RELEASE',
+    tag:'Royal Quotex Academy official high-accuracy trading signals terminal for Android, Windows & Web.',
+    st1:'Active Platforms',st2:'OTC & Live Feed',st3:'Instant Sync',
+    secDl:'Direct Downloads & Web',
+    aA:'RQA BOT for Android',aASub:'Direct APK Package • v1.0.0',
+    aW:'RQA BOT for Windows',aWSub:'Windows 10/11 Setup EXE • v1.0.1',
+    aWeb:'RQA BOT Web Terminal',aWebSub:'Instant browser access • No install',
+    aI:'RQA BOT for iPhone & iPad',aM:'RQA BOT for macOS',aL:'RQA BOT for Linux',
+    dlBtn:'Download',openBtn:'Open',dling:'Starting download…',soon:'COMING SOON',
+    browse:'View All Platforms & Details',
+    why:'Why RQA BOT?',
+    f1:'Ultra-Fast Signal Engine',d1:'Real-time OTC & live market pair analysis with zero lag.',
+    f2:'Verified ID Security',d2:'Protected 20-digit device lock & encrypted session access.',
+    f3:'Multi-Device Sync',d3:'Use the exact same signal feed across Android, PC & Web.',
+    appsH:'RQA BOT Platforms',appsP:'Download official builds directly in the background or launch the live web terminal.',
+    mob:'Mobile',dsk:'Desktop',web:'Web',
+    andH:'RQA BOT for Android',andP:'Official Android APK with instant signal alerts, countdown timers, and dark/light glass UI.',
+    dtH:'RQA BOT for Windows',dtP:'Native Windows desktop installer with live Royal Quotex Academy sync and desktop shortcut.',
+    dlAnd:'Download Android APK',dlWin:'Download Windows Setup (.exe)',
+    faqH:'Frequently Asked Questions',faqSub:'Quick help for installing and using RQA BOT on Android, Windows & Web.',
+    q1:'How do I install RQA BOT on Windows?',a1:'Click Download Windows Setup (.exe). The installer downloads in the background—open RQA.BOT.Setup.1.0.0.exe, follow the setup wizard, and launch RQA BOT directly from your Desktop.',
+    q2:'How do I install the Android APK?',a2:'Tap Download Android APK to save RQA.BOT.apk. Open the downloaded file from your browser or File Manager and allow "Install from unknown sources" if prompted.',
+    q3:'Can I use RQA BOT without installing anything?',a3:'Yes! Click RQA BOT Web Terminal to open https://rqa-trading-bot.vercel.app/ in a new tab on any phone or PC browser.',
+    q4:'When will iOS, macOS, and Linux versions release?',a4:'iOS, macOS, and Linux builds are currently in development and marked as Coming Soon. Until then, use the Web Terminal on Apple and Linux devices.'
+  },
+  ur:{
+    home:'ہوم',apps:'ایپس',faq:'سوالات',
+    live:'لائیو v1.0.1 • آفیشل ریلیز',
+    tag:'رائل کوٹیکس اکیڈمی کا آفیشل ہائی ایکوریسی ٹریڈنگ سگنلز ٹرمینل برائے اینڈرائیڈ، ونڈوز اور ویب۔',
+    st1:'فعال پلیٹ فارمز',st2:'OTC اور لائیو فیڈ',st3:'فوری سنک',
+    secDl:'ڈائریکٹ ڈاؤن لوڈ اور ویب',
+    aA:'RQA BOT برائے اینڈرائیڈ',aASub:'ڈائریکٹ APK فائل • v1.0.0',
+    aW:'RQA BOT برائے ونڈوز',aWSub:'ونڈوز 10/11 سیٹ اپ EXE • v1.0.1',
+    aWeb:'RQA BOT ویب ٹرمینل',aWebSub:'براؤزر میں فوری چلائیں • بغیر انسٹال',
+    aI:'RQA BOT برائے iPhone اور iPad',aM:'RQA BOT برائے macOS',aL:'RQA BOT برائے Linux',
+    dlBtn:'ڈاؤن لوڈ',openBtn:'کھولیں',dling:'ڈاؤن لوڈ شروع ہو رہا ہے…',soon:'جلد آ رہا ہے',
+    browse:'تمام پلیٹ فارمز اور تفصیلات دیکھیں',
+    why:'RQA BOT ہی کیوں؟',
+    f1:'تیز ترین سگنل انجن',d1:'بغیر کسی تاخیر کے OTC اور لائیو مارکیٹ پیئرز کا تجزیہ۔',
+    f2:'محفوظ ID سیکیورٹی',d2:'20 ہندسوں کا ڈیوائس لاک اور انکرپٹڈ سیشن سیکیورٹی۔',
+    f3:'ملٹی ڈیوائس سنک',d3:'اینڈرائیڈ، پی سی اور ویب پر ایک ہی لائیو سگنل فیڈ استعمال کریں۔',
+    appsH:'RQA BOT پلیٹ فارمز',appsP:'بیک گراؤنڈ میں آفیشل فائل ڈاؤن لوڈ کریں یا لائیو ویب ٹرمینل کھولیں۔',
+    mob:'موبائل',dsk:'ڈیسک ٹاپ',web:'ویب',
+    andH:'RQA BOT برائے اینڈرائیڈ',andP:'فوری سگنل الرٹس، کاؤنٹ ڈاؤن ٹائمر اور ڈارک/لائٹ گلاس UI کے ساتھ آفیشل APK۔',
+    dtH:'RQA BOT برائے ونڈوز',dtP:'لائیو رائل کوٹیکس اکیڈمی سنک اور ڈیسک ٹاپ شارٹ کٹ کے ساتھ ونڈوز انسٹالر۔',
+    dlAnd:'Android APK ڈاؤن لوڈ کریں',dlWin:'Windows Setup (.exe) ڈاؤن لوڈ کریں',
+    faqH:'اکثر پوچھے جانے والے سوالات',faqSub:'اینڈرائیڈ، ونڈوز اور ویب پر RQA BOT انسٹال اور استعمال کرنے کی رہنمائی۔'
+  },
+  ar:{
+    home:'الرئيسية',apps:'التطبيقات',faq:'الأسئلة',
+    live:'مباشر v1.0.1 • الإصدار الرسمي',
+    tag:'منصة إشارات التداول الرسمية من أكاديمية رويال كوتكس لنظام أندرويد وويندوز والويب.',
+    st1:'منصات نشطة',st2:'تغذية مباشرة و OTC',st3:'مزامنة فورية',
+    secDl:'التنزيل المباشر والويب',
+    aA:'RQA BOT لنظام Android',aASub:'ملف APK مباشر • v1.0.0',
+    aW:'RQA BOT لنظام Windows',aWSub:'مثبت ويندوز EXE • v1.0.1',
+    aWeb:'RQA BOT عبر الويب',aWebSub:'فتح فوري في المتصفح بدون تثبيت',
+    aI:'RQA BOT لأجهزة iPhone و iPad',aM:'RQA BOT لنظام macOS',aL:'RQA BOT لنظام Linux',
+    dlBtn:'تنزيل',openBtn:'فتح',dling:'جارٍ بدء التنزيل…',soon:'قريبًا',
+    browse:'عرض جميع المنصات والتفاصيل',
+    why:'لماذا RQA BOT؟',
+    f1:'محرك إشارات فائق السرعة',d1:'تحليل فوري لأزواج السوق المباشرة و OTC بدون تأخير.',
+    f2:'حماية متقدمة',d2:'قفل جهاز مكون من 20 رقمًا وجلسة مشفرة.',
+    f3:'مزامنة متعددة الأجهزة',d3:'نفس الإشارات المباشرة على أندرويد والكمبيوتر والويب.',
+    appsH:'منصات RQA BOT',appsP:'قم بتنزيل الإصدارات الرسمية في الخلفية أو افتح منصة الويب مباشرة.',
+    mob:'الهاتف',dsk:'سطح المكتب',web:'الويب',
+    andH:'RQA BOT لنظام Android',andP:'تطبيق أندرويد الرسمي مع تنبيهات فورية ومؤقت تنازلي.',
+    dtH:'RQA BOT لنظام Windows',dtP:'مثبت ويندوز الرسمي مع اختصار سطح المكتب ومزامنة مباشرة.',
+    dlAnd:'تنزيل Android APK',dlWin:'تنزيل Windows Setup (.exe)',
+    faqH:'الأسئلة الشائعة',faqSub:'مساعدة سريعة لتثبيت واستخدام RQA BOT.'
+  },
+  hi:{
+    home:'होम',apps:'ऐप्स',faq:'सवाल-जवाब',
+    live:'लाइव v1.0.1 • ऑफिशियल रिलीज़',
+    tag:'रॉयल कोटेक्स एकेडमी का ऑफिशियल हाई-एक्यूरेसी ट्रेडिंग सिग्नल टर्मिनल — Android, Windows और Web के लिए।',
+    st1:'सक्रिय प्लेटफ़ॉर्म',st2:'OTC और लाइव फ़ीड',st3:'तुरंत सिंक',
+    secDl:'डायरेक्ट डाउनलोड और वेब',
+    aA:'Android के लिए RQA BOT',aASub:'डायरेक्ट APK पैकेज • v1.0.0',
+    aW:'Windows के लिए RQA BOT',aWSub:'Windows 10/11 सेटअप EXE • v1.0.1',
+    aWeb:'RQA BOT वेब टर्मिनल',aWebSub:'ब्राउज़र में तुरंत खोलें • बिना इंस्टॉल',
+    aI:'iPhone और iPad के लिए RQA BOT',aM:'macOS के लिए RQA BOT',aL:'Linux के लिए RQA BOT',
+    dlBtn:'डाउनलोड',openBtn:'खोलें',dling:'डाउनलोड शुरू हो रहा है…',soon:'जल्द आ रहा है',
+    browse:'सभी प्लेटफ़ॉर्म और विवरण देखें',
+    why:'RQA BOT ही क्यों?',
+    f1:'अल्ट्रा-फ़ास्ट सिग्नल इंजन',d1:'बिना किसी देरी के OTC और लाइव मार्केट पेयर्स का विश्लेषण।',
+    f2:'सुरक्षित ID लॉक',d2:'20-अंकों का डिवाइस लॉक और एन्क्रिप्टेड सेशन सुरक्षा।',
+    f3:'मल्टी-डिवाइस सिंक',d3:'Android, PC और Web पर एक ही लाइव सिग्नल फ़ीड।',
+    appsH:'RQA BOT प्लेटफ़ॉर्म',appsP:'बैकग्राउंड में ऑफिशियल बिल्ड डाउनलोड करें या लाइव वेब टर्मिनल खोलें।',
+    mob:'मोबाइल',dsk:'डेस्कटॉप',web:'वेब',
+    andH:'Android के लिए RQA BOT',andP:'तुरंत सिग्नल अलर्ट और काउंटडाउन टाइमर के साथ ऑफिशियल Android APK।',
+    dtH:'Windows के लिए RQA BOT',dtP:'डेस्कटॉप शॉर्टकट और लाइव सिंक के साथ Windows इंस्टॉलर।',
+    dlAnd:'Android APK डाउनलोड करें',dlWin:'Windows Setup (.exe) डाउनलोड करें',
+    faqH:'अक्सर पूछे जाने वाले प्रश्न',faqSub:'Android, Windows और Web पर RQA BOT इंस्टॉल करने की जानकारी।'
+  }
+};
+
+/* ---- Language Switcher ---- */
+const OK='<svg class="ic" style="width:16px;height:16px"><use href="#i-ok"/></svg>';
+$('#lm').innerHTML=LANGS.map(l=>`<li role="option" data-l="${l[0]}"><span>${l[1]}</span>${OK}</li>`).join('');
+function setLang(l){
+  if(!T[l])l='en';
+  localStorage.setItem('rqa_dl_lang',l);
+  const h=document.documentElement;
+  h.lang=l;
+  h.dir=RTL.includes(l)?'rtl':'ltr';
+  $$('[data-i]').forEach(e=>{
+    const v=T[l][e.dataset.i]??T.en[e.dataset.i];
+    if(v!=null)e.innerHTML=v;
+  });
+  $('#lc').textContent=LANGS.find(x=>x[0]===l)[2];
+  $$('#lm li').forEach(li=>li.classList.toggle('on',li.dataset.l===l));
+}
+$('#lb').onclick=e=>{e.stopPropagation();$('#lw').classList.toggle('open')};
+$('#lm').onclick=e=>{const li=e.target.closest('li');if(li){setLang(li.dataset.l);$('#lw').classList.remove('open')}};
+document.addEventListener('click',e=>{if(!e.target.closest('#lw'))$('#lw').classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lw').classList.remove('open')});
+
+/* ---- Theme Switcher ---- */
+function setTheme(t){
+  const r=document.documentElement;
+  r.dataset.theme=t;
+  r.style.colorScheme=t;
+  localStorage.setItem('rqa_dl_theme',t);
+  $('#tu').setAttribute('href',t==='dark'?'#i-sun':'#i-moon');
+  $('meta[name=theme-color]').content=t==='dark'?'#09090b':'#faf6ef';
+}
+$('#tg').onclick=()=>setTheme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+
+/* ---- SPA Navigation (Hash-safe for Vercel & Static Hosting) ---- */
+const NAMES={home:'',apps:'Apps · ',android:'Android · ',desktop:'Windows · ',faq:'FAQ · '};
+function go(p,push=true){
+  if(!(p in NAMES))p='home';
+  if(push)history.pushState(null,'','#'+p);
+  $$('main>section').forEach(s=>s.hidden=s.dataset.r!==p);
+  $$('nav a').forEach(a=>a.classList.toggle('on',a.dataset.t===p||(a.dataset.t==='apps'&&(p==='android'||p==='desktop'))));
+  document.title=NAMES[p]+'RQA BOT — Royal Quotex Academy';
+  scrollTo(0,0);
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-go]');
+  if(a&&!e.metaKey&&!e.ctrlKey){e.preventDefault();go(a.dataset.go)}
+});
+addEventListener('popstate',()=>go(location.hash.replace('#','')||'home',false));
+
+/* ---- Background Direct Downloader (No Page Leave) ---- */
+let toastTimer;
+function showToast(msg){
+  const t=$('#toast');
+  $('#ttxt').textContent=msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3400);
+}
+
+function triggerBgDownload(key,btn){
+  const item=DL[key];
+  if(!item)return;
+  const lang=localStorage.getItem('rqa_dl_lang')||'en';
+  const msg=(T[lang]&&T[lang].dling)||T.en.dling;
+  showToast(msg+' ('+item.name+')');
+
+  // Hidden iframe + anchor trigger so GitHub release downloads directly in background without navigating away
+  let frame=document.getElementById('bg_dl_frame');
+  if(!frame){
+    frame=document.createElement('iframe');
+    frame.id='bg_dl_frame';
+    frame.style.display='none';
+    document.body.appendChild(frame);
+  }
+  frame.src=item.url;
+
+  if(btn&&!btn.dataset.busy){
+    btn.dataset.busy='1';
+    btn.classList.add('busy');
+    const lbl=btn.querySelector('[data-i]');
+    const oldHtml=lbl?lbl.innerHTML:'';
+    if(lbl)lbl.textContent=msg;
+    setTimeout(()=>{
+      delete btn.dataset.busy;
+      btn.classList.remove('busy');
+      if(lbl)lbl.innerHTML=oldHtml;
+    },3200);
+  }
+}
+
+$$('[data-dl]').forEach(b=>b.onclick=()=>triggerBgDownload(b.dataset.dl,b));
+
+/* ---- Init ---- */
+setTheme(document.documentElement.dataset.theme||'dark');
+setLang(localStorage.getItem('rqa_dl_lang')||'en');
+go(location.hash.replace('#','')||'home',false);
+</script>
+</body>
+</html>
